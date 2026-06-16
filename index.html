@@ -168,7 +168,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 
 <script>
 /* ====== WORKER URL — paste yours after deploy (Step 4 also lets you set it) ====== */
-var WORKER_URL = localStorage.getItem('tpa_worker') || "https://accelq-testing-plan.boddedahimateja.workers.dev/";
+var WORKER_URL = localStorage.getItem('tpa_worker') || "https://accelq-testing-plan.boddedahimateja.workers.dev";
 
 var cur=0, atype=null, srcs=[], tests=[], flds={}, finalPlan=null;
 
@@ -284,7 +284,7 @@ async function generate(){
   document.getElementById('intro').style.display='none';
   document.getElementById('err').style.display='none';
   document.getElementById('results').style.display='none';
-  document.getElementById('loading').style.display='';
+  document.getElementById('loading').style.display='block';
   document.getElementById('hdr-sub').textContent='Generating…';
 
   var intake={
@@ -329,16 +329,16 @@ async function generate(){
     clearTimeout(to);clearInterval(timer);
     document.getElementById('loading').style.display='none';
     var msg=e.name==='AbortError'?'The Worker took too long (over 2 minutes). Check the Worker logs with: wrangler tail':e.message;
-    document.getElementById('err').style.display='';
+    document.getElementById('err').style.display='block';
     document.getElementById('err').innerHTML='<b>Generation failed:</b> '+esc(msg)+'<br><br><b>Common fixes:</b><br>• Worker URL correct? Test it: open '+esc(WORKER_URL)+'/health in a new tab<br>• Did you set the secret? <code>wrangler secret put ANTHROPIC_API_KEY</code><br>• Is your Anthropic key funded?<br><br><button class="btn btn-back" onclick="backToForm()">← Back to fix</button>';
   }
 }
-function backToForm(){document.getElementById('err').style.display='none';document.getElementById('wizard').style.display='';document.getElementById('intro').style.display='';document.getElementById('hdr-sub').textContent='Tell us about your app → backend builds the graph → generates the plan';cur=3;render();}
+function backToForm(){document.getElementById('err').style.display='none';document.getElementById('wizard').style.display='block';document.getElementById('intro').style.display='block';document.getElementById('hdr-sub').textContent='Tell us about your app → backend builds the graph → generates the plan';cur=3;render();}
 
 /* ====== render the plan ====== */
 function renderResults(p){
   document.getElementById('loading').style.display='none';
-  var R=document.getElementById('results');R.style.display='';
+  var R=document.getElementById('results');R.style.display='block';
   document.getElementById('hdr-sub').textContent='Test plan generated';
   var conf=p.confidence>1?p.confidence/100:(p.confidence||0.5);
   var hall=p.hallucinationScore||0.1;
@@ -401,7 +401,7 @@ function renderResults(p){
 
 function dlJSON(){if(!finalPlan)return;var b=new Blob([JSON.stringify(finalPlan,null,2)],{type:'application/json'});var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='test-plan.json';a.click();URL.revokeObjectURL(u);}
 function dlHTML(){if(!finalPlan)return;var html='<html><head><meta charset="utf-8"><title>Test Plan</title><style>body{font-family:Arial;margin:30px;color:#1a2230}h1{font-size:22px}h2{font-size:16px;margin-top:20px;border-bottom:1px solid #ccc;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}td,th{border:1px solid #ccc;padding:6px;text-align:left}.warn{background:#fbeae8;border:1px solid #c0392b;padding:12px;border-radius:6px;margin:12px 0}</style></head><body>';html+='<h1>'+esc(finalPlan.title||'Test Plan')+'</h1><p>Confidence: '+Math.round((finalPlan.confidence>1?finalPlan.confidence/100:finalPlan.confidence)*100)+'% · '+esc(finalPlan.summary||'')+'</p>';var g2=finalPlan.gate2||{};html+='<div class="warn"><b>Gate 2:</b> '+esc(g2.warning||'')+'<br>'+(g2.requiredChecks||[]).map(function(c){return '• '+esc(c);}).join('<br>')+'</div>';html+='<h2>Test Cases</h2><table><tr><th>ID</th><th>Scenario</th><th>Risk</th><th>Mode</th><th>Module</th></tr>';(finalPlan.testCases||[]).forEach(function(t){html+='<tr><td>'+esc(t.id)+'</td><td>'+esc(t.scenario)+'</td><td>'+esc(t.risk)+'</td><td>'+esc(t.mode)+'</td><td>'+esc(t.module||'')+'</td></tr>';});html+='</table><h2>Release Gates</h2><ul>'+(finalPlan.releaseGates||[]).map(function(g){return '<li>'+esc(g)+'</li>';}).join('')+'</ul></body></html>';var b=new Blob([html],{type:'text/html'});var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='test-plan-report.html';a.click();URL.revokeObjectURL(u);}
-function resetAll(){cur=0;atype=null;srcs=[];tests=[];flds={};finalPlan=null;document.getElementById('results').style.display='none';document.getElementById('results').innerHTML='';document.getElementById('wizard').style.display='';document.getElementById('intro').style.display='';document.getElementById('hdr-sub').textContent='Tell us about your app → backend builds the graph → generates the plan';render();window.scrollTo({top:0,behavior:'smooth'});}
+function resetAll(){cur=0;atype=null;srcs=[];tests=[];flds={};finalPlan=null;document.getElementById('results').style.display='none';document.getElementById('results').innerHTML='';document.getElementById('wizard').style.display='block';document.getElementById('intro').style.display='block';document.getElementById('hdr-sub').textContent='Tell us about your app → backend builds the graph → generates the plan';render();window.scrollTo({top:0,behavior:'smooth'});}
 
 document.addEventListener('click',function(e){var el=e.target.closest('.tag');if(el&&el.dataset.tag){tog(tests,el.dataset.tag);render();}});
 render();
